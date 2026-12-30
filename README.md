@@ -38,9 +38,9 @@ These steps are for a Mac with [Homebrew](https://brew.sh).
 4. Clone this repository, move any existing config aside, and link this one in its place:
 
    ```sh
-   git clone https://github.com/khale/neovim-config 
+   git clone https://github.com/khale/neovim-config
    mv ~/.config/nvim ~/.config/nvim.old
-   ln -s neovim-config ~/.config/nvim
+   ln -s "$PWD/neovim-config" ~/.config/nvim
    ```
 
 5. Start `nvim`. The first start installs the plugins and syntax parsers, so give it a minute. Then run `:checkhealth` to see if anything is missing.
@@ -50,7 +50,7 @@ File icons need a [Nerd Font](https://www.nerdfonts.com). Ghostty has one built 
 **To try it beside another config**, link it under a different name instead of step 4's last two commands:
 
 ```sh
-ln -s ~/sandbox/tooling/neovim-config ~/.config/nvim-new
+ln -s "$PWD/neovim-config" ~/.config/nvim-new
 NVIM_APPNAME=nvim-new nvim
 ```
 
@@ -89,15 +89,15 @@ To rename something, put the cursor on it, press `Ctrl-S f`, type the new name i
 
 ### [any-jump.vim](https://github.com/pechorin/any-jump.vim): find definitions and uses
 
-Finds where a name is defined and used by searching with ripgrep, so it works in languages that have no language server set up.
+Works behind the usual ctags keys. `Ctrl-]` asks the language server first, or a `tags` file if there is one. If neither knows the name, any-jump searches the project with ripgrep and shows a list, so it works in any language.
 
 | Key | What it does |
 | --- | --- |
-| `,j` | Look up the word under the cursor, or the selection |
-| `,ab` | Go back to where you jumped from |
-| `,al` | Show the last results again |
+| `Ctrl-]` | Go to the definition of the word under the cursor, or the selection |
+| `g]` | List every definition and use, always with any-jump |
+| `Ctrl-T` | Go back to where you jumped from |
 
-In the results, Enter opens an entry, `p` previews it, `r` shows uses and `q` closes the window.
+In the list, Enter opens an entry, `s` and `v` open it in a split, `p` previews it, `r` shows uses and `q` closes the list.
 
 ### [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim): see and stage changes
 
@@ -156,10 +156,6 @@ Press Enter before the character to switch between left, right and centre. This 
 Gives more accurate highlighting by parsing the code. There are no keys to learn. Parsers for Bash, C++, fish, JSON, Julia, Python, TOML and YAML install themselves, and Neovim brings its own for C, Lua, Markdown and Vim.
 
 For another language, run `:TSInstall <language>`, or add it to the list in `init.lua` to have it on every machine.
-
-### gingko
-
-A local plugin loaded from `~/sandbox/gingko`. It is skipped if that folder does not exist.
 
 ## Built-in features
 

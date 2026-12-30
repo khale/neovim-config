@@ -56,6 +56,7 @@ vim.g.floaterm_keymap_new = '<F7>'
 vim.g.floaterm_keymap_prev = '<F8>'
 vim.g.floaterm_keymap_next = '<F9>'
 vim.g.floaterm_keymap_toggle = '<F12>'
+vim.g.any_jump_disable_default_keybindings = 1
 if vim.fn.has('mac') == 1 then vim.g.vimtex_view_method = 'skim' end
 
 -- Keep the syntax parsers in step when nvim-treesitter is updated
@@ -74,7 +75,7 @@ vim.pack.add({
   'https://github.com/lervag/vimtex',                    -- LaTeX
   'https://github.com/voldikss/vim-floaterm',            -- floating terminals
   'https://github.com/junegunn/vim-easy-align',          -- align text with ma
-  'https://github.com/pechorin/any-jump.vim',            -- find definitions and uses with ripgrep
+  'https://github.com/pechorin/any-jump.vim',            -- find definitions and uses, for Ctrl-] and g]
 }, { confirm = false })
 
 vim.cmd.packadd('nvim.undotree')      -- ships with Neovim
@@ -174,7 +175,54 @@ map({ 'n', 'i' }, '<C-s>t', function()
   require('grug-far').toggle_instance({ instanceName = 'main' })
 end)
 
--- any-jump: ,j looks up the word or selection, ,ab goes back, ,al shows the last results
+-- Ctags-style jumps. Ctrl-] asks the language server or a tags file first, and
+-- any-jump (a ripgrep search) if neither knows the name. g] always uses any-jump,
+-- which lists uses as well. Ctrl-T goes back from either.
+local function any_jump(name)
+  local win = vim.api.nvim_get_current_win()
+  local from = vim.fn.getpos('.')
+  from[1] = vim.api.nvim_get_current_buf()
+  vim.cmd('AnyJumpArg ' .. name)
+  if vim.bo.filetype ~= 'any-jump' then return end -- nothing found
+  vim.api.nvim_create_autocmd('WinClosed', {
+    group = group,
+    pattern = tostring(vim.api.nvim_get_current_win()),
+    once = true,
+    callback = vim.schedule_wrap(function()
+      if not vim.api.nvim_win_is_valid(win) then return end
+      -- Remember where we came from, unless the list was closed without jumping
+      local to = vim.fn.getpos('.')
+      local stayed = vim.api.nvim_get_current_win() == win
+        and vim.api.nvim_get_current_buf() == from[1] and to[2] == from[2]
+      if stayed then return end
+      vim.fn.settagstack(vim.fn.win_getid(), { items = { { tagname = name, from = from } } }, 't')
+    end),
+  })
+end
+
+local function name_here()
+  if vim.fn.mode() == 'n' then return vim.fn.expand('<cword>') end
+  local text = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = vim.fn.mode() })[1]
+  vim.cmd.normal({ '\27', bang = true }) -- leave visual mode
+  return text
+end
+
+map({ 'n', 'x' }, '<C-]>', function()
+  local visual = vim.fn.mode() ~= 'n'
+  local ok, err = pcall(vim.cmd.normal, { vim.v.count1 .. '\29', bang = true })
+  if ok then return end
+  -- E426: tag not found, E433: no tags file
+  if not (err:find('E426') or err:find('E433')) then
+    return vim.notify(err:gsub('^.-(E%d+)', '%1'), vim.log.levels.ERROR)
+  end
+  if visual and vim.fn.mode() == 'n' then vim.cmd.normal({ 'gv', bang = true }) end
+  local name = name_here()
+  if name ~= '' then any_jump(name) end
+end)
+map({ 'n', 'x' }, 'g]', function()
+  local name = name_here()
+  if name ~= '' then any_jump(name) end
+end)
 
 -- Floating terminals: F7 new, F8 previous, F9 next, F12 show or hide
 map('n', '<leader>g', '<cmd>FloatermNew --autoclose=always --width=0.9 --height=0.9 lazygit<CR>')
