@@ -1,3 +1,7 @@
+" change <leader> key. defaults is '\', hard to reach
+" (must come before any <leader> mapping, which reads it when it is defined)
+let mapleader=","
+
 call plug#begin('~/.config/nvim/plugged')
 
 Plug 'scrooloose/nerdcommenter' " for quick commenting hot keys
@@ -40,8 +44,9 @@ set wildmode=list:longest,full
 set cursorline
 "set cursorcolun
 
-" Search/replace word under cursor (,s)
-nnoremap <Leader>s :%s/\<<C-r><C-w>\>/
+" Search/replace word under cursor (,S)
+" (capital S so it doesn't wait on ,sv ,sh and ,sp)
+nnoremap <Leader>S :%s/\<<C-r><C-w>\>/
 
 " tell me when i'm in insert or visual mode
 set showmode
@@ -94,9 +99,9 @@ set smartcase
 set gdefault
 
 set showmatch
-" but allow me to get rid of the highlighting afterwards with ,space
-nnoremap <CR> :noh<CR>
-set hls!
+" but allow me to get rid of the highlighting afterwards with Esc
+nnoremap <silent> <Esc> :noh<CR>
+set hlsearch
 
 " line wrapping
 "set wrap
@@ -155,10 +160,6 @@ augroup END
 
 " === KEY MAPPINGS ===
 
-" change <leader> key. defaults is '\', hard to reach
-let mapleader=","
-
-
 " quick window split with ,s[vh] (vertical, horizontal)
 nnoremap <leader>sv <C-w>v<C-w>l
 nnoremap <leader>sh <C-w>s<C-w>j
@@ -188,7 +189,10 @@ nnoremap <leader>sp :set invspell<CR>
 nnoremap <leader>ev <C-w><C-v><C-l>:e $MYVIMRC<CR>
 
 " autoreload vimrc when it's edited
-autocmd! bufwritepost vimrc source ~/.vim/vimrc
+augroup reloadVimrc
+	autocmd!
+	autocmd BufWritePost $MYVIMRC nested source $MYVIMRC
+augroup END
 
 " quickly reload vimrc
 nnoremap <leader>rv :source $MYVIMRC<CR>
@@ -232,9 +236,6 @@ nnoremap <leader>2 :NERDTreeToggle<CR>
 nnoremap <F5> :UndotreeToggle<cr>
 
 
-let g:python_host_prog = "/opt/homebrew/bin/python3"
-
-
 " !+++++++++ fzf-lua ++++++++++!
 nnoremap <c-P> <cmd>lua require('fzf-lua').files()<CR>
 nnoremap <c-G> <cmd>lua require('fzf-lua').live_grep_native()<CR>
@@ -274,5 +275,38 @@ nmap ma <Plug>(EasyAlign)
 
 
 let g:VM_maps = {}
-let g:VM_maps["Add Cursor Down"]   = '<C-j>'
-let g:VM_maps["Add Cursor Up"]     = '<C-k>'
+" not <C-j>/<C-k>, those move between splits
+let g:VM_maps["Add Cursor Down"]   = '<leader>j'
+let g:VM_maps["Add Cursor Up"]     = '<leader>k'
+
+
+" +++++++++ Language servers ++++++++++++++++++
+" Uses Neovim's built-in LSP client (0.11 or newer). Each server is only
+" enabled if it is installed. Check with :checkhealth vim.lsp
+if has('nvim-0.11')
+lua << EOF
+local servers = {
+  clangd = {
+    cmd = { 'clangd' },
+    filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
+    root_markers = { '.clangd', 'compile_commands.json', 'compile_flags.txt', '.git' },
+  },
+  ty = {
+    cmd = { 'ty', 'server' },
+    filetypes = { 'python' },
+    root_markers = { 'ty.toml', 'pyproject.toml', '.git' },
+  },
+  ruff = {
+    cmd = { 'ruff', 'server' },
+    filetypes = { 'python' },
+    root_markers = { 'pyproject.toml', 'ruff.toml', '.ruff.toml', '.git' },
+  },
+}
+for name, config in pairs(servers) do
+  if vim.fn.executable(config.cmd[1]) == 1 then
+    vim.lsp.config(name, config)
+    vim.lsp.enable(name)
+  end
+end
+EOF
+endif
