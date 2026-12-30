@@ -1,0 +1,40 @@
+{
+  "plugins": {
+    "any-jump.vim": {
+      "rev": "f95674d9a4251ac02f452d5f1861e4422f4652c7",
+      "src": "https://github.com/pechorin/any-jump.vim"
+    },
+    "fzf-lua": {
+      "rev": "14d424a8b8a1deae8fa85f2c19c75a01a09b9cb8",
+      "src": "https://github.com/ibhagwan/fzf-lua"
+    },
+    "gitsigns.nvim": {
+      "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
+      "src": "https://github.com/lewis6991/gitsigns.nvim"
+    },
+    "grug-far.nvim": {
+      "rev": "2ae674a4e8decb5f5eee099d573fa551e8761f6b",
+      "src": "https://github.com/MagicDuck/grug-far.nvim"
+    },
+    "nvim-treesitter": {
+      "rev": "799ee3486d9d11f809252d3674a621964c91d9c1",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter"
+    },
+    "nvim-web-devicons": {
+      "rev": "1058ecdb7f3b6395dd464b02581ee0e4b1ff44d9",
+      "src": "https://github.com/nvim-tree/nvim-web-devicons"
+    },
+    "vim-easy-align": {
+      "rev": "9815a55dbcd817784458df7a18acacc6f82b1241",
+      "src": "https://github.com/junegunn/vim-easy-align"
+    },
+    "vim-floaterm": {
+      "rev": "37a6be0a8a17fb4446f5115529dabe29c825879d",
+      "src": "https://github.com/voldikss/vim-floaterm"
+    },
+    "vimtex": {
+      "rev": "f82ac76e7e5c84db98f0530b2d95bfe47e71d37b",
+      "src": "https://github.com/lervag/vimtex"
+    }
+  }
+}
