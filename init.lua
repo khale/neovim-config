@@ -74,7 +74,7 @@ vim.pack.add({
   'https://github.com/nvim-treesitter/nvim-treesitter',  -- syntax parsers
   'https://github.com/lervag/vimtex',                    -- LaTeX
   'https://github.com/voldikss/vim-floaterm',            -- floating terminals
-  'https://github.com/junegunn/vim-easy-align',          -- align text with ma
+  'https://github.com/nvim-mini/mini.align',             -- align text with ga
   'https://github.com/pechorin/any-jump.vim',            -- find definitions and uses, for Ctrl-] and g]
 }, { confirm = false })
 
@@ -227,8 +227,23 @@ end)
 -- Floating terminals: F7 new, F8 previous, F9 next, F12 show or hide
 map('n', '<leader>g', '<cmd>FloatermNew --autoclose=always --width=0.9 --height=0.9 lazygit<CR>')
 
--- vim-easy-align
-map({ 'n', 'x' }, 'ma', '<Plug>(EasyAlign)')
+-- mini.align: ga shows the result as you type, gA doesn't
+local align = require('mini.align')
+align.setup({
+  mappings = { start_with_preview = 'ga', start = 'gA' },
+  modifiers = {
+    -- For code: line up only the first = (or +=, := and so on) of each line,
+    -- and skip any in comments and double-quoted strings
+    ['='] = function(steps, opts)
+      opts.split_pattern = '[-+*/%%&|^@<>!:?.~]*=+[<>~]*'
+      opts.justify_side = { 'left', 'right', 'left' }
+      opts.merge_delimiter = ' '
+      table.insert(steps.pre_split, align.gen_step.ignore_split())
+      table.insert(steps.pre_justify, align.gen_step.filter('n == 1'))
+      table.insert(steps.pre_justify, align.gen_step.trim())
+    end,
+  },
+})
 
 -- gitsigns
 require('gitsigns').setup({

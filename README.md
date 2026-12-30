@@ -139,17 +139,36 @@ Compiles documents and keeps the source and PDF in step. After `\ll`, it recompi
 
 It also adds editing commands: `cse` changes the surrounding environment, `dse` deletes it, and `vie` selects its contents.
 
-### [vim-easy-align](https://github.com/junegunn/vim-easy-align): line up text
+### [mini.align](https://github.com/nvim-mini/mini.align): line up text
 
-Press `ma`, say which lines, then type the character to align on.
+**To line up a block of code on `=`,** put the cursor in it and type `gaip=`, then Enter. Or select the lines with `V`, then type `ga=` and Enter.
+
+```python
+# before                    # after gaip= and Enter
+x = 1                       x       = 1
+longer = f(a=1, b=2)        longer  = f(a=1, b=2)
+total += 3                  total  += 3
+same = x == 1               same    = x == 1
+```
+
+- The text lines up as you type. Enter keeps the result and Esc puts it back.
+- Only the first `=` on each line moves, so arguments and comparisons after it stay as they are. `+=`, `:=` and similar count as `=`.
+- Any `=` in a comment or a double-quoted string is skipped.
+- A line whose first `=` is a comparison, such as `if x == 1:`, is lined up too. Select just the lines you want when one is in the way.
+- `.` repeats the same alignment on another block.
+
+`ga` works with any motion or selection. After it, press one of these, then Enter:
 
 | Keys | What they do |
 | --- | --- |
-| `maip=` | Align the paragraph on the first `=` of each line |
-| `maip*,` | Align on every comma |
-| `ma` then a space, with lines selected | Align on the first space |
+| `=` | Line up on the first `=` |
+| `,` | Line up every comma-separated column |
+| `\|` | Line up a table on every `\|` |
+| Space | Line up every word |
+| Other punctuation, such as `:` | Line up on every one of that character |
+| `jc`, `jr` or `jl` after one of the above | Centre, right-align or left-align the columns |
 
-Press Enter before the character to switch between left, right and centre. This replaces Vim's normal "set mark a", so use another letter for marks.
+`gA` does the same without the preview, and finishes as soon as you press the character. `ga` used to show the code of the character under the cursor; `:ascii` still does.
 
 ### [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter): syntax parsers
 

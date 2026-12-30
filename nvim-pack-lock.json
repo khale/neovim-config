@@ -16,6 +16,10 @@
       "rev": "2ae674a4e8decb5f5eee099d573fa551e8761f6b",
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
+    "mini.align": {
+      "rev": "b66a8300762ba0ec34236c995f6d45031f9d089c",
+      "src": "https://github.com/nvim-mini/mini.align"
+    },
     "nvim-treesitter": {
       "rev": "799ee3486d9d11f809252d3674a621964c91d9c1",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
@@ -23,10 +27,6 @@
     "nvim-web-devicons": {
       "rev": "1058ecdb7f3b6395dd464b02581ee0e4b1ff44d9",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
-    },
-    "vim-easy-align": {
-      "rev": "9815a55dbcd817784458df7a18acacc6f82b1241",
-      "src": "https://github.com/junegunn/vim-easy-align"
     },
     "vim-floaterm": {
       "rev": "37a6be0a8a17fb4446f5115529dabe29c825879d",
